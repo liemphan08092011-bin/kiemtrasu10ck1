@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kiểm tra Lịch sử 10 – Cuối Học kì I (2026–2027)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            navy: {
+              800: '#0f2942',
+              900: '#091a2c',
+            },
+            tealbrand: {
+              500: '#0d9488',
+              600: '#0f766e',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html { scroll-behavior: smooth; }
+    .question-card { scroll-margin-top: 132px; }
+    .option-btn.selected {
+      border-color: #0d9488;
+      background-color: #f0fdfa;
+      box-shadow: 0 0 0 1px #0d9488;
+    }
+    .tf-btn.selected-true {
+      background-color: #0d9488;
+      color: #ffffff;
+      border-color: #0d9488;
+    }
+    .tf-btn.selected-false {
+      background-color: #0f2942;
+      color: #ffffff;
+      border-color: #0f2942;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-teal-100 selection:text-teal-900">
+  <!-- Thanh header cố định -->
+  <header class="sticky top-0 z-40 bg-navy-900/95 backdrop-blur border-b border-slate-700/60 text-white shadow-md">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-400 to-cyan-600 flex items-center justify-center font-extrabold text-navy-900 shrink-0">
+          LS10
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-bold truncate">Kiểm tra Lịch sử 10 – Cuối HK I (2026–2027)</h1>
+          <p class="text-[11px] text-slate-300 hidden sm:block">Phần I (23 câu MCQ) • Phần II (5 câu Đúng – Sai)</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+        <!-- Tiến độ -->
+        <div class="px-3 py-1.5 rounded-xl bg-white/10 text-xs sm:text-sm font-medium flex items-center gap-1.5">
+          <span class="text-teal-300 font-bold" id="progressText">0/28</span>
+          <span class="text-slate-300 hidden md:inline">đã làm</span>
+        </div>
+
+        <!-- Đồng hồ đếm ngược -->
+        <div class="px-3 py-1.5 rounded-xl bg-white/10 text-xs sm:text-sm font-mono font-bold flex items-center gap-2" id="timerBox">
+          <span id="timerDisplay">35:00</span>
+          <button type="button" id="toggleTimerBtn" class="text-[11px] px-1.5 py-0.5 rounded bg-white/15 hover:bg-white/25 transition" title="Tạm dừng / Tiếp tục">II</button>
+          <button type="button" id="resetTimerBtn" class="text-[11px] px-1.5 py-0.5 rounded bg-white/15 hover:bg-white/25 transition" title="Đặt lại 35 phút">↺</button>
+        </div>
+
+        <!-- Nút nộp bài -->
+        <button type="button" id="submitTopBtn" class="px-3.5 py-1.5 rounded-xl bg-teal-500 hover:bg-teal-400 text-navy-900 font-bold text-xs sm:text-sm shadow transition active:scale-95">
+          Nộp bài
+        </button>
+      </div>
+    </div>
+
+    <!-- Thanh chuyển tab & công cụ -->
+    <div class="bg-navy-800 border-t border-slate-700/50">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 py-1.5 flex items-center justify-between gap-2 overflow-x-auto">
+        <div class="flex items-center gap-1.5 shrink-0" role="tablist">
+          <button type="button" data-tab="all" class="tab-btn px-3 py-1 rounded-lg text-xs font-semibold bg-teal-500 text-navy-900 transition">Tất cả (28)</button>
+          <button type="button" data-tab="part1" class="tab-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-200 hover:bg-white/10 transition">Phần I (23 câu)</button>
+          <button type="button" data-tab="part2" class="tab-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-200 hover:bg-white/10 transition">Phần II (5 câu)</button>
+        </div>
+        <div class="flex items-center gap-2 shrink-0 text-xs">
+          <button type="button" id="shuffleBtn" class="px-2.5 py-1 rounded-lg border border-slate-600 text-slate-200 hover:bg-white/10 transition">
+            🔀 Xáo trộn
+          </button>
+          <button type="button" id="resetExamBtn" class="px-2.5 py-1 rounded-lg border border-rose-400/50 text-rose-200 hover:bg-rose-500/20 transition">
+            Làm lại
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Nội dung chính -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <!-- Bảng điều hướng câu hỏi (Question Palette) -->
+    <aside class="lg:col-span-4 xl:col-span-3">
+      <div class="lg:sticky lg:top-[122px] bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="font-bold text-navy-900 text-sm">Bảng điều hướng câu hỏi</h2>
+          <span class="text-xs text-slate-500" id="saveStatus">Đã lưu tự động</span>
+        </div>
+
+        <div class="flex flex-wrap gap-2 text-[11px] text-slate-600">
+          <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-teal-500 inline-block"></span> Đã làm</span>
+          <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-slate-100 border border-slate-300 inline-block"></span> Chưa làm</span>
+          <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-amber-400 inline-block"></span> Đánh dấu</span>
+          <span class="inline-flex items-center gap-1 hidden" id="legendCorrect"><span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span> Đúng</span>
+          <span class="inline-flex items-center gap-1 hidden" id="legendWrong"><span class="w-3 h-3 rounded bg-rose-500 inline-block"></span> Sai</span>
+        </div>
+
+        <div>
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Phần I – Trắc nghiệm</p>
+          <div class="grid grid-cols-6 sm:grid-cols-8 lg:grid-cols-5 gap-1.5" id="palettePart1"></div>
+        </div>
+
+        <div>
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Phần II – Đúng / Sai</p>
+          <div class="grid grid-cols-5 gap-1.5" id="palettePart2"></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Khu vực làm bài & kết quả -->
+    <section class="lg:col-span-8 xl:col-span-9 space-y-6">
+      <!-- Bảng tổng kết sau nộp bài -->
+      <div id="resultSummary" class="hidden bg-white rounded-2xl border-2 border-teal-500/40 shadow-md p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-teal-50 text-teal-700 border border-teal-200">Kết quả bài kiểm tra</span>
+            <h2 class="text-2xl font-extrabold text-navy-900 mt-1">Tổng điểm: <span id="totalScoreText" class="text-teal-600">0.00</span> / 10</h2>
+            <p class="text-sm text-slate-600 mt-0.5" id="scoreBreakdownText"></p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-filter="all" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-navy-900 text-white">Tất cả</button>
+            <button type="button" data-filter="wrong" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-rose-50 hover:text-rose-700">Câu sai</button>
+            <button type="button" data-filter="correct" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700">Câu đúng</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Phần I -->
+      <div id="sectionPart1" class="space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-extrabold text-navy-900">PHẦN I. TRẮC NGHIỆM NHIỀU PHƯƠNG ÁN LỰA CHỌN</h2>
+            <p class="text-xs sm:text-sm text-slate-500">23 câu hỏi • Mỗi câu chọn 1 đáp án đúng (0,25 điểm/câu – tối đa 5,75đ hoặc quy đổi thang 10).</p>
+          </div>
+        </div>
+        <div id="part1Container" class="space-y-4"></div>
+      </div>
+
+      <!-- Phần II -->
+      <div id="sectionPart2" class="space-y-4 pt-2">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-extrabold text-navy-900">PHẦN II. TRẮC NGHIỆM ĐÚNG – SAI</h2>
+            <p class="text-xs sm:text-sm text-slate-500">5 câu hỏi • Mỗi câu 4 ý (a, b, c, d). Chấm bậc thang: 1 ý = 0,1; 2 ý = 0,25; 3 ý = 0,5; 4 ý = 1,0 điểm.</p>
+          </div>
+        </div>
+        <div id="part2Container" class="space-y-4"></div>
+      </div>
+
+      <!-- Nút nộp bài cuối trang -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 flex flex-wrap items-center justify-between gap-4">
+        <div class="text-sm text-slate-600">
+          Kiểm tra kỹ các câu đã đánh dấu cờ trước khi nộp bài.
+        </div>
+        <div class="flex gap-3">
+          <button type="button" id="resetBottomBtn" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50 transition">
+            Làm lại bài
+          </button>
+          <button type="button" id="submitBottomBtn" class="px-6 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-sm shadow transition">
+            Nộp bài &amp; Chấm điểm
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal / Lightbox phóng to ảnh tư liệu -->
+  <div id="lightboxModal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="bg-white rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-slate-200">
+        <h3 id="lightboxTitle" class="font-bold text-navy-900 text-sm sm:text-base">Hình ảnh tư liệu</h3>
+        <button type="button" id="closeLightboxBtn" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold">Đóng ✕</button>
+      </div>
+      <div id="lightboxBody" class="p-6 bg-slate-50 flex items-center justify-center min-h-[260px]"></div>
+      <p id="lightboxCaption" class="px-4 py-3 text-xs text-slate-600 border-t border-slate-200 bg-white"></p>
+    </div>
+  </div>
+
+  <!-- Toast thông báo -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-navy-900 text-white text-sm font-medium shadow-lg"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'lich_su_10_ck1_2026_2027_v1';
+      const DEFAULT_SECONDS = 35 * 60;
+
+      // SVG minh họa tư liệu
+      const SVG_GREAT_WALL = `
+        <svg viewBox="0 0 640 240" class="w-full h-auto rounded-xl border border-slate-200 bg-gradient-to-b from-sky-200 via-slate-100 to-emerald-100" aria-label="Vạn Lý Trường Thành">
+          <path d="M0 175 Q140 100 280 155 T640 120 L640 240 L0 240 Z" fill="#86efac" opacity="0.65"/>
+          <path d="M0 195 Q190 145 360 180 T640 160 L640 240 L0 240 Z" fill="#22c55e" opacity="0.5"/>
+          <path d="M20 205 L130 155 L235 172 L345 118 L460 146 L595 88" fill="none" stroke="#d97706" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M20 205 L130 155 L235 172 L345 118 L460 146 L595 88" fill="none" stroke="#fef3c7" stroke-width="5" stroke-dasharray="10 6"/>
+          <rect x="120" y="134" width="24" height="28" rx="2" fill="#92400e"/>
+          <rect x="333" y="96" width="26" height="30" rx="2" fill="#92400e"/>
+          <rect x="580" y="68" width="28" height="28" rx="2" fill="#78350f"/>
+          <text x="20" y="34" font-family="Inter, sans-serif" font-size="15" font-weight="700" fill="#0f2942">Hình 11. Một đoạn của Vạn Lý Trường Thành (Minh họa)</text>
+        </svg>`;
+
+      const SVG_VENUS = `
+        <svg viewBox="0 0 260 320" class="w-44 sm:w-52 h-auto mx-auto" aria-label="Tượng Thần Vệ Nữ thành Mi-lô">
+          <defs>
+            <linearGradient id="marble" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="65%" stop-color="#f1f5f9"/>
+              <stop offset="100%" stop-color="#cbd5e1"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="130" cy="52" rx="24" ry="30" fill="url(#marble)" stroke="#94a3b8" stroke-width="1.5"/>
+          <path d="M112 82 Q130 92 148 82 L158 145 Q130 158 104 142 Z" fill="url(#marble)" stroke="#94a3b8" stroke-width="1.5"/>
+          <path d="M104 140 Q130 155 158 142 L176 268 L88 268 Z" fill="url(#marble)" stroke="#94a3b8" stroke-width="1.5"/>
+          <path d="M116 150 Q122 210 112 268 M136 152 Q142 210 148 268 M152 148 Q162 205 166 268" fill="none" stroke="#94a3b8" stroke-width="1.5"/>
+          <rect x="74" y="268" width="112" height="22" rx="4" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.5"/>
+        </svg>`;
+
+      // Dữ liệu Phần I (23 câu)
+      const PART1_QUESTIONS = [
+        { id: 1, q: 'Hệ thống chữ cái La-tinh đang được sử dụng phổ biến trên thế giới hiện nay bắt nguồn từ thành tựu của nền văn minh', opts: { A: 'Hy Lạp – La Mã cổ đại.', B: 'Trung Hoa cổ đại.', C: 'Ai Cập cổ đại.', D: 'Ấn Độ cổ đại.' }, ans: 'A', exp: 'Chữ La-tinh là thành tựu tiêu biểu của văn minh Hy Lạp – La Mã cổ đại.' },
+        { id: 2, q: 'Hai bộ sử thi nổi tiếng của văn học Hy Lạp cổ đại gắn với tên tuổi nhà thơ Hô-me là gì?', opts: { A: 'Tam quốc diễn nghĩa và Hồng lâu mộng.', B: 'Thần khúc và Đôn Ki-hô-tê.', C: 'Ma-ha-bha-ra-ta và Ra-ma-y-a-na.', D: 'Sử thi I-li-át và Sử thi Ô-đi-xê.' }, ans: 'D', exp: 'I-li-át và Ô-đi-xê là hai bộ sử thi bất hủ gắn với Hô-me.' },
+        { id: 3, q: 'Ý nghĩa lịch sử của phong trào Văn hóa Phục hưng ở Tây Âu (thế kỉ XIV – XVII) là gì?', opts: { A: 'Khôi phục nguyên vẹn văn hóa Hy Lạp – La Mã.', B: 'Xóa bỏ mọi bất bình đẳng trong xã hội thành thị.', C: 'Lật đổ hoàn toàn chế độ phong kiến ở Tây Âu.', D: 'Mở đường cho sự phát triển của văn hóa châu Âu.' }, ans: 'D', exp: 'Văn hóa Phục hưng giải phóng tư tưởng, mở đường cho văn hóa và khoa học châu Âu phát triển.' },
+        { id: 4, q: 'Công trình kiến trúc của nền văn minh Trung Hoa thời cổ – trung đại trong hình ảnh được xây dựng nhằm mục đích gì?', opts: { A: 'Làm lăng tẩm an táng các bậc vua chúa và hoàng tộc qua nhiều triều đại.', B: 'Phục vụ hoạt động giao thương đường thủy và vận chuyển lương thực nội địa.', C: 'Phòng thủ quân sự, ngăn chặn các cuộc tấn công từ bên ngoài vào lãnh thổ.', D: 'Làm cung điện thiết triều và nơi ở của các hoàng đế phong kiến Trung Hoa.' }, ans: 'C', media: { key: 'greatwall', title: 'Hình 11. Một đoạn của Vạn Lý Trường Thành', caption: 'Nguồn: SGK Lịch sử 10, tr. 28', svg: SVG_GREAT_WALL }, exp: 'Vạn Lý Trường Thành là hệ thống thành lũy phòng thủ quân sự ở phía bắc Trung Hoa.' },
+        { id: 5, q: 'Công trình kiến trúc nào là thành tựu tiêu biểu của nền văn minh La Mã cổ đại?', opts: { A: 'Kim tự tháp Gi-dê.', B: 'Đền Pác-tê-nông.', C: 'Đấu trường Cô-li-dê.', D: 'Vạn Lý Trường Thành.' }, ans: 'C', exp: 'Đấu trường Cô-li-dê là công trình kiến trúc đặc trưng của La Mã cổ đại.' },
+        { id: 6, q: 'Trong lĩnh vực khoa học tự nhiên, nhà toán học Ơ-clít nổi tiếng với đóng góp tiêu biểu nào?', opts: { A: 'Tìm ra định luật vạn vật hấp dẫn.', B: 'Xây dựng thuyết tương đối hẹp.', C: 'Phát minh ra động cơ máy hơi nước.', D: 'Đặt nền móng cho hình học phẳng.' }, ans: 'D', exp: 'Ơ-clít được mệnh danh là cha đẻ của hình học phẳng.' },
+        { id: 7, q: 'Nền văn minh Ấn Độ thời cổ – trung đại là quê hương của những tôn giáo lớn nào?', opts: { A: 'Hin-đu giáo và Phật giáo.', B: 'Do Thái giáo và Pháp gia.', C: 'Đạo giáo và Nho giáo.', D: 'Ki-tô giáo và Hồi giáo.' }, ans: 'A', exp: 'Ấn Độ là cái nôi của Hin-đu giáo và Phật giáo.' },
+        { id: 8, q: 'Công trình kiến trúc nào sau đây là biểu tượng đặc trưng của văn minh Ai Cập cổ đại?', opts: { A: 'Đền thờ Pác-tê-nông.', B: 'Quần thể Kim tự tháp.', C: 'Đấu trường Cô-li-dê.', D: 'Vạn Lý Trường Thành.' }, ans: 'B', exp: 'Quần thể Kim tự tháp là biểu tượng nổi tiếng nhất của Ai Cập cổ đại.' },
+        { id: 9, q: 'Tác phẩm Thần Vệ Nữ thành Mi-lô là thành tựu tiêu biểu của cư dân Hy Lạp cổ đại trên lĩnh vực nào?', opts: { A: 'Hội họa.', B: ' Văn học.', C: 'Kiến trúc.', D: 'Điêu khắc.' }, ans: 'D', media: { key: 'venus', title: 'Tượng Thần Vệ Nữ thành Mi-lô', caption: 'Nguồn: SGK Lịch sử 10, tr. 33', svg: SVG_VENUS }, exp: 'Thần Vệ Nữ thành Mi-lô là kiệt tác điêu khắc cổ điển của Hy Lạp.' },
+        { id: 10, q: 'Hệ thống chữ số từ 0 đến 9 mà nhân loại sử dụng rộng rãi ngày nay có nguồn gốc từ văn minh', opts: { A: 'Ấn Độ cổ – trung đại.', B: 'Lưỡng Hà thời cổ đại.', C: 'Trung Hoa cổ – trung đại.', D: 'Ai Cập thời cổ đại.' }, ans: 'A', exp: 'Hệ chữ số tự nhiên (gồm số 0) bắt nguồn từ Ấn Độ cổ – trung đại.' },
+        { id: 11, q: 'Nhà bác học Ác-si-mét của Hy Lạp cổ đại có đóng góp tiêu biểu nào về vật lý và toán học?', opts: { A: 'Phát minh ra bóng đèn điện sợi đốt và mạng lưới điện xoay chiều.', B: 'Đưa ra nguyên lý đòn bẩy, lực đẩy chất lỏng và phương pháp tính gần đúng số π.', C: 'Tìm ra tia X và nghiên cứu hiện tượng phóng xạ tự nhiên của chất.', D: 'Sáng chế ra động cơ đốt trong phục vụ cho ngành giao thông vận tải.' }, ans: 'B', exp: 'Ác-si-mét nổi bật với nguyên lý đòn bẩy, lực đẩy Ác-si-mét và tính gần đúng số π.' },
+        { id: 12, q: 'Phong trào Văn hóa Phục hưng thực chất là sự "phục hưng" những giá trị cốt lõi nào sau đây?', opts: { A: 'Sao chép nguyên xi hệ thống giáo lý thần học kinh viện thời kỳ trung cổ.', B: 'Làm sống lại tinh hoa Hy Lạp – La Mã cổ đại gắn với tinh thần nhân văn mới.', C: 'Quay trở lại đời sống săn bắt hái lượm và công xã thị tộc thời tiền sử.', D: 'Khôi phục chế độ phong kiến trung cổ và quyền lực tuyệt đối của Giáo hội.' }, ans: 'B', exp: 'Phục hưng kết hợp tinh hoa cổ đại với tư tưởng nhân văn tiến bộ của giai cấp tư sản.' },
+        { id: 13, q: 'Bộ tác phẩm sử học đồ sộ đặt nền móng cho nền sử học Trung Hoa cổ đại do Tư Mã Thiên biên soạn là gì?', opts: { A: 'Hán thư.', B: 'Chiến quốc.', C: 'Sử ký.', D: 'Xuân Thu.' }, ans: 'C', exp: 'Sử ký của Tư Mã Thiên là bộ thông sử đầu tiên của Trung Hoa.' },
+        { id: 14, q: 'Trường phái tư tưởng nào ở Trung Hoa cổ đại đề cao đạo đức, trật tự xã hội và phép tắc lễ nghĩa?', opts: { A: 'Pháp gia.', B: 'Đạo gia.', C: 'Nho gia.', D: 'Mặc gia.' }, ans: 'C', exp: 'Nho gia đề cao nhân, lễ, nghĩa, trí, tín và trật tự xã hội.' },
+        { id: 15, q: 'Thành tựu nào thuộc lĩnh vực hội họa của văn minh Tây Âu thời Phục hưng?', opts: { A: 'Tiểu thuyết Đôn Ki-hô-tê.', B: 'Bức tranh Nàng Mô-na Li-sa.', C: 'Vở bi kịch Rô-mê-ô và Giu-li-ét.', D: 'Tác phẩm thơ Thần khúc.' }, ans: 'B', exp: 'Nàng Mô-na Li-sa của Lê-ô-nác-đô Đa Vin-xi là kiệt tác hội họa Phục hưng.' },
+        { id: 16, q: 'Tác phẩm Đôn Ki-hô-tê (Don Quixote) của nhà văn Xéc-van-téc thuộc trào lưu văn học nào sau đây?', opts: { A: 'Văn học thời Phục hưng.', B: 'Văn học hiện thực mới.', C: 'Sử thi Hy Lạp cổ đại.', D: 'Thơ Đường Trung Hoa.' }, ans: 'A', exp: 'Đôn Ki-hô-tê là tác phẩm tiêu biểu của văn học Phục hưng Tây Ban Nha.' },
+        { id: 17, q: '"Tứ đại phát minh" nổi tiếng của nền văn minh Trung Hoa thời cổ – trung đại bao gồm những gì?', opts: { A: 'Giấy, kỹ thuật in, la bàn, thuốc súng.', B: 'La bàn, đồng hồ cơ, kính viễn vọng, giấy.', C: 'Kỹ thuật in, thuốc súng, tên lửa, đồng hồ.', D: 'Giấy, bàn tính gỗ, lịch mặt trời, la bàn.' }, ans: 'A', exp: 'Tứ đại phát minh gồm: làm giấy, kỹ thuật in, la bàn và thuốc súng.' },
+        { id: 18, q: 'Kiến trúc tiêu biểu của văn minh Ấn Độ thời cổ – trung đại chịu ảnh hưởng đậm nét của yếu tố nào?', opts: { A: 'Các tổ hợp công trình nhà cao tầng sử dụng kỹ thuật kết cấu khung thép.', B: 'Các công trình pháo đài phòng thủ quân sự mang đậm phong cách châu Âu.', C: 'Tôn giáo và tín ngưỡng qua các chùa tháp Phật giáo, đền Hin-đu và lăng mộ.', D: 'Kiến trúc nhà sàn bằng gỗ truyền thống của cư dân vùng duyên hải nhiệt đới.' }, ans: 'C', exp: 'Kiến trúc Ấn Độ gắn liền với Phật giáo, Hin-đu giáo và Hồi giáo.' },
+        { id: 19, q: 'Điểm nổi bật trong đời sống tư tưởng của cư dân Hy Lạp – La Mã thời cổ đại là sự', opts: { A: 'hình thành hai trường phái triết học duy vật và duy tâm.', B: 'chi phối hoàn toàn bởi các học thuyết từ phương Đông.', C: 'độc tôn tuyệt đối của giáo lí Ki-tô giáo trong đời sống.', D: 'thần thánh hóa quyền lực tối cao của các vị hoàng đế.' }, ans: 'A', exp: 'Triết học Hy Lạp – La Mã phát triển rực rỡ với hai trường phái duy vật và duy tâm.' },
+        { id: 20, q: 'Thành tựu nào thuộc lĩnh vực toán học của cư dân phương Đông thời cổ – trung đại?', opts: { A: 'Định lí Ta-lét và định lí Pi-ta-go.', B: 'Hệ ghi số La Mã.', C: 'Hệ đếm thập phân và phát minh ra số 0.', D: 'Định lí Ác-si-mét và định lí Ơ-clít.' }, ans: 'C', exp: 'Hệ đếm thập phân và số 0 là đóng góp toán học lớn từ phương Đông (Ấn Độ).' },
+        { id: 21, q: 'Loại hình chữ viết cổ nhất được biết đến của Trung Hoa là chữ giáp cốt, thường khắc trên vật liệu nào?', opts: { A: 'Giấy dó và các thẻ tre nứa.', B: 'Vỏ cây ô-liu và lá cọ khô.', C: 'Phiến đá bazan và cột đồng.', D: 'Mai rùa và các loại xương thú.' }, ans: 'D', exp: 'Chữ giáp cốt được khắc trên mai rùa và xương thú.' },
+        { id: 22, q: 'Sự kiện thể thao nào bắt nguồn từ Hy Lạp cổ đại và được duy trì tổ chức định kỳ 4 năm một lần?', opts: { A: 'Đại hội thể thao châu Á.', B: 'Thế vận hội Ô-lim-píc cổ đại.', C: 'Giải đua xe Công thức 1.', D: 'Giải vô địch bóng đá.' }, ans: 'B', exp: 'Thế vận hội Ô-lim-píc cổ đại tổ chức 4 năm một lần tại Ô-lim-pi-a.' },
+        { id: 23, q: 'Trong nền văn minh Ai Cập cổ đại, tác phẩm nào sau đây là thành tựu tiêu biểu của nghệ thuật điêu khắc?', opts: { A: 'Bức tranh Nàng Mô-na Li-sa và tượng Đa-vít.', B: 'Tượng Thần Vệ Nữ thành Mi-lô và tượng lực sĩ ném đĩa.', C: 'Tượng Phật bằng đá ở hang động A-gian-ta.', D: 'Tượng Nhân sư ở Gi-dê và tượng bán thân Hoàng hậu Nê-phéc-ti-ti.' }, ans: 'D', exp: 'Tượng Nhân sư ở Gi-dê và tượng bán thân Hoàng hậu Nê-phéc-ti-ti là kiệt tác điêu khắc Ai Cập.' }
+      ];
+
+      // Dữ liệu Phần II (5 câu Đúng - Sai)
+      const PART2_QUESTIONS = [
+        {
+          id: 1,
+          source: '“Những giá trị về lịch sử và văn hóa của mỗi dân tộc, của toàn nhân loại là nguồn tài nguyên quý báu của du lịch, đặc biệt là du lịch văn hóa... Trong mối quan hệ tương tác hai chiều, du lịch phát triển góp phần thúc đẩy bảo vệ di sản văn hóa, di tích lịch sử của các quốc gia. Nhu cầu tham quan, tìm hiểu, trải nghiệm của du khách thôi thúc các cấp chính quyền và nhân dân quan tâm hơn đến việc gìn giữ, bảo tồn, phục dựng và phát huy những giá trị của di tích, di sản. Đó là sự chăm lo bảo tồn và phát huy nguồn lực cốt lõi cho sự phát triển bền vững, hiệu quả của ngành du lịch nói chung và du lịch văn hóa nói riêng.”',
+          cite: 'Nguồn: SGK Lịch sử 10, NXB Giáo dục Việt Nam, tr. 19–20',
+          items: {
+            a: { text: 'Tài nguyên du lịch văn hóa chỉ bao gồm các di sản vật thể và phi vật thể có nguồn gốc từ quá khứ xa xưa, không bao gồm các công trình lao động sáng tạo của con người.', ans: false },
+            b: { text: 'Việc bảo tồn và phát huy giá trị di sản văn hóa không chỉ mang ý nghĩa gìn giữ bản sắc dân tộc mà còn là điều kiện tiên quyết để đảm bảo sự phát triển bền vững của ngành du lịch.', ans: true },
+            c: { text: 'Nguồn doanh thu từ hoạt động du lịch là cơ sở tài chính duy nhất để các quốc gia thực hiện công tác sưu tầm, nghiên cứu và phục dựng di sản văn hóa.', ans: false },
+            d: { text: 'Sự phát triển của du lịch văn hóa đã tạo ra một cơ chế kinh tế – xã hội mang tính chất "tự nuôi dưỡng", giúp các giá trị lịch sử vừa tạo ra lợi nhuận, vừa có thêm nguồn lực để tái đầu tư và bảo tồn.', ans: true }
+          }
+        },
+        {
+          id: 2,
+          source: 'Tư liệu 1: Tài nguyên du lịch văn hóa bao gồm di tích lịch sử – văn hóa, di tích lịch sử cách mạng, khảo cổ, kiến trúc; giá trị văn hóa truyền thống, lễ hội, văn nghệ dân gian và các giá trị văn hóa khác, công trình lao động sáng tạo của con người có thể được sử dụng cho mục đích du lịch. (Luật Du lịch năm 2010)\nTư liệu 2: Du lịch là một lĩnh vực tăng trưởng tiềm năng cho nền kinh tế châu Âu, tạo ra hơn 10% GDP của EU và sử dụng lực lượng lao động khoảng hơn 10 triệu người. Các khía cạnh văn hóa chiếm khoảng 40% trong giá trị du lịch ở châu Âu. Di sản độc đáo bao gồm: bảo tàng, nhà hát, di tích khảo cổ học và các thành phố lịch sử… đã khiến châu lục này trở thành điểm du lịch chính.',
+          cite: 'Nguồn: Luật Du lịch 2010 & Phơxt Glô – bơn Vi – da (3/2018)',
+          items: {
+            a: { text: 'Điểm chung của cả hai đoạn tư liệu trên là đều đề cập đến giá trị của lịch sử – văn hóa phục vụ cho sự phát triển của ngành du lịch.', ans: true },
+            b: { text: 'Luật Du lịch Việt Nam năm 2010 quy định tài nguyên du lịch văn hóa bao gồm cả di sản văn hóa vật thể và phi vật thể.', ans: true },
+            c: { text: 'Theo quy định của Luật Du lịch Việt Nam năm 2010 thì chùa Bái Đính (Ninh Bình), chùa Tam Chúc (Hà Nam) có thể được xếp vào tài nguyên du lịch văn hóa.', ans: true },
+            d: { text: 'Theo tác giả Phơxt Glô – bơn Vi – da, tài nguyên du lịch văn hóa chiếm tỉ trọng gần như tuyệt đối trong giá trị du lịch ở châu Âu.', ans: false }
+          }
+        },
+        {
+          id: 3,
+          source: '“Ấn Độ đã cho chúng ta những món quà như môn ngữ pháp và luận lí, triết học và ngụ ngôn, thuật thôi miên và chơi cờ, trên tất cả là các chữ số và hệ thống thập phân,... Ấn Độ dạy chúng ta sự khoan dung, hoà nhã của tâm trí thành thục, sự tĩnh lặng của tâm hồn thanh thản, sự bình tĩnh của tinh thần hiểu biết và sự yêu thương hoà hợp, thống nhất dành cho mọi vật sống.”',
+          cite: 'Nguồn: Uyn Đu-ran, Câu chuyện văn minh (dẫn theo SGK Lịch sử 10, tr. 27)',
+          items: {
+            a: { text: 'Cả Hin-đu giáo và Phật giáo đều ra đời tại Ấn Độ, nhưng Phật giáo đã dần suy yếu và mất đi ảnh hưởng ở nơi khởi phát, trong khi Hin-đu giáo duy trì được sức sống bền bỉ và chi phối sâu sắc đời sống xã hội Ấn Độ.', ans: true },
+            b: { text: 'Chữ viết cổ của Ấn Độ (như chữ Bra-hmi) được dùng để ghi chép nhiều mặt của đời sống, tư tưởng – tôn giáo và truyền bá sang Đông Nam Á để cải biên thành chữ viết bản địa.', ans: true },
+            c: { text: 'Khác với văn minh Ai Cập cổ đại tập trung kiến trúc vào lăng mộ hoàng gia, nghệ thuật kiến trúc Ấn Độ thời cổ – trung đại chịu sự chi phối đa dạng của nhiều tôn giáo như Phật giáo, Hin-đu giáo và Hồi giáo.', ans: true },
+            d: { text: 'Văn minh Ấn Độ thời cổ – trung đại có nhiều đóng góp nổi bật cả về kinh nghiệm thực tiễn lẫn tri thức khoa học – tư tưởng (như toán học, thiên văn học, triết học).', ans: true }
+          }
+        },
+        {
+          id: 4,
+          source: '“Thời Phục hưng (thế kỉ XIV – XVII) được gọi theo tên của phong trào Văn hoá Phục hưng – một trào lưu văn hoá ở Tây Âu trên cơ sở phục hưng những thành tựu và giá trị của nền văn minh Hy Lạp – La Mã thời cổ đại... Thành tựu của Văn hoá Phục hưng có ý nghĩa vô cùng to lớn đối với văn minh Tây Âu và nhân loại. Văn hoá Phục hưng được coi là cuộc đấu tranh công khai đầu tiên trên lĩnh vực văn hoá, tư tưởng của giai cấp tư sản chống lại chế độ phong kiến lỗi thời, mở đường cho văn minh Tây Âu phát triển trong những thế kỉ tiếp theo.”',
+          cite: 'Nguồn: SGK Lịch sử 10, NXB Giáo dục Việt Nam, tr. 35, 37',
+          items: {
+            a: { text: 'Văn hoá Phục hưng thực chất là phong trào sao chép nguyên vẹn toàn bộ các giá trị văn hoá, nghệ thuật của văn minh Hy Lạp – La Mã cổ đại nhằm duy trì chế độ phong kiến Tây Âu.', ans: false },
+            b: { text: 'Sự bùng nổ của các thành tựu thiên văn học thời Phục hưng (với thuyết Nhật tâm của Cô-péc-ních, Bru-nô, Ga-li-lê) không chỉ là bước ngoặt của khoa học tự nhiên mà còn giáng một đòn mạnh mẽ vào thế giới quan duy tâm và sự chi phối của Thần học đương thời.', ans: true },
+            c: { text: 'Trong lĩnh vực kiến trúc và nghệ thuật tạo hình, phong trào Phục hưng khởi phát từ I-ta-li-a rồi lan rộng ra khắp châu Âu, đề cao sự hài hòa, tính đối xứng, tỉ lệ hình học và vẻ đẹp chân thực của con người thay vì bị gò bó bởi giáo lí khắt khe.', ans: true },
+            d: { text: 'Khác với các cuộc đấu tranh chống phong kiến trước đó chỉ diễn ra bằng bạo lực vũ trang của nông dân, Văn hoá Phục hưng là cuộc đấu tranh công khai đầu tiên của giai cấp tư sản trên mặt trận văn hoá – tư tưởng, mở đường cho sự phát triển của văn minh Tây Âu.', ans: true }
+          }
+        },
+        {
+          id: 5,
+          source: 'Vào thế kỉ VIII, người Ả Rập nhờ dịch tác phẩm Sít – han – ta mà học tập được chữ số Ấn Độ. Từ Ả Rập, hệ thống chữ số này được truyền sang châu Âu, do đó những chữ số này thường bị gọi nhầm là chữ số Ả Rập. Tư liệu sớm nhất về những chữ số này là các bia đá của A – sô – ca khắc từ thế kỉ III TCN. Tuy nhiên, con số 0 được thấy sớm nhất trong một tài liệu Ả rập năm 873, sau đó 3 năm mới thấy trong tài liệu Ấn Độ. Mặc dầu vậy, người ta vẫn cho rằng, số 0 cũng do người Ấn Độ sáng tạo.',
+          cite: 'Nguồn: Vũ Dương Ninh (Chủ biên), Lịch sử văn minh thế giới, tr. 81',
+          items: {
+            a: { text: 'Việc sáng tạo ra hệ thống chữ số tự nhiên là một thành tựu nổi bật của văn minh Ấn Độ trên lĩnh vực Toán học.', ans: true },
+            b: { text: 'Hệ thống chữ số tự nhiên được cư dân Ấn Độ sáng tạo ra vào khoảng thế kỉ VIII.', ans: false },
+            c: { text: 'Dựa trên các tư liệu lịch sử, hiện nay, hầu hết ý kiến đều cho rằng chữ số 0 là do người Ả Rập sáng tạo nên.', ans: false },
+            d: { text: 'Chữ số tự nhiên được sáng tạo từ phương Đông, sau đó được lan truyền rộng rãi sang phương Tây.', ans: true }
+          }
+        }
+      ];
+
+      // Trạng thái ứng dụng
+      let state = {
+        p1Answers: {},      // { [id]: 'A'|'B'|'C'|'D' }
+        p2Answers: {},      // { [id]: { a: true|false|null, b: ... } }
+        flags: {},          // { ['p1-1']: true, ['p2-1']: true }
+        orderP1: PART1_QUESTIONS.map(q => q.id),
+        orderP2: PART2_QUESTIONS.map(q => q.id),
+        remainingSeconds: DEFAULT_SECONDS,
+        timerRunning: true,
+        submitted: false,
+        activeTab: 'all',
+        resultFilter: 'all'
+      };
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.add('hidden'), 2400);
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          const s = document.getElementById('saveStatus');
+          if (s) s.textContent = 'Đã lưu tự động';
+        } catch (err) {
+          console.error('Lỗi lưu localStorage:', err);
+        }
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          state = Object.assign({}, state, parsed);
+        } catch (err) {
+          console.error('Lỗi đọc localStorage:', err);
+        }
+      }
+
+      // Quy tắc chấm điểm bậc thang Phần II
+      function scorePart2Question(qObj, userAns) {
+        const u = userAns || {};
+        let correctCount = 0;
+        let answeredCount = 0;
+        ['a', 'b', 'c', 'd'].forEach(k => {
+          if (u[k] === true || u[k] === false) {
+            answeredCount++;
+            if (u[k] === qObj.items[k].ans) correctCount++;
+          }
+        });
+        const pointsMap = { 0: 0, 1: 0.1, 2: 0.25, 3: 0.5, 4: 1.0 };
+        return { correctCount, answeredCount, points: pointsMap[correctCount] || 0 };
+      }
+
+      function isQuestionAnswered(type, id) {
+        if (type === 'p1') return Boolean(state.p1Answers[id]);
+        const u = state.p2Answers[id] || {};
+        return ['a', 'b', 'c', 'd'].some(k => u[k] === true || u[k] === false);
+      }
+
+      function getQuestionEval(type, id) {
+        if (type === 'p1') {
+          const q = PART1_QUESTIONS.find(x => x.id === id);
+          return state.p1Answers[id] === q.ans ? 'correct' : 'wrong';
+        }
+        const q = PART2_QUESTIONS.find(x => x.id === id);
+        const res = scorePart2Question(q, state.p2Answers[id]);
+        return res.correctCount === 4 ? 'correct' : 'wrong';
+      }
+
+      function renderAll() {
+        renderPart1();
+        renderPart2();
+        renderPalette();
+        updateProgress();
+        applyTabVisibility();
+        applyResultFilter();
+        updateTimerDisplay();
+      }
+
+      function renderPart1() {
+        const container = document.getElementById('part1Container');
+        const ordered = state.orderP1.map(id => PART1_QUESTIONS.find(q => q.id === id)).filter(Boolean);
+
+        container.innerHTML = ordered.map(q => {
+          const chosen = state.p1Answers[q.id];
+          const flagged = Boolean(state.flags['p1-' + q.id]);
+          const evalStatus = state.submitted ? (chosen === q.ans ? 'correct' : 'wrong') : null;
+
+          let borderClass = 'border-slate-200';
+          if (evalStatus === 'correct') borderClass = 'border-emerald-400 bg-emerald-50/30';
+          if (evalStatus === 'wrong') borderClass = 'border-rose-400 bg-rose-50/30';
+
+          const mediaHtml = q.media ? `
+            <div class="my-3 p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row items-center gap-4">
+              <div class="w-full sm:w-64 shrink-0">${q.media.svg}</div>
+              <div class="flex-1 text-center sm:text-left space-y-2">
+                <p class="text-sm font-semibold text-navy-900">${q.media.title}</p>
+                <p class="text-xs text-slate-500">${q.media.caption}</p>
+                <button type="button" data-zoom="${q.media.key}" class="zoom-btn px-3 py-1.5 rounded-lg bg-navy-900 text-white text-xs font-semibold hover:bg-navy-800 transition">
+                  🔍 Phóng to ảnh tư liệu
+                </button>
+              </div>
+            </div>` : '';
+
+          const optsHtml = Object.entries(q.opts).map(([key, text]) => {
+            const isSelected = chosen === key;
+            let cls = 'border-slate-200 bg-white hover:border-teal-400';
+            if (isSelected && !state.submitted) cls = 'option-btn selected';
+            if (state.submitted) {
+              if (key === q.ans) cls = 'border-emerald-500 bg-emerald-50 text-emerald-950 font-semibold';
+              else if (isSelected && key !== q.ans) cls = 'border-rose-500 bg-rose-50 text-rose-900';
+            }
+            return `
+              <button type="button" data-p1-q="${q.id}" data-opt="${key}" class="p1-opt w-full text-left p-3 rounded-xl border ${cls} flex items-start gap-3 transition">
+                <span class="w-6 h-6 rounded-lg bg-slate-100 text-navy-900 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">${key}</span>
+                <span class="text-sm leading-snug">${text}</span>
+              </button>`;
+          }).join('');
+
+          const expHtml = state.submitted ? `
+            <div class="mt-3 p-3 rounded-xl bg-slate-100/90 text-xs sm:text-sm text-slate-700">
+              <span class="font-bold text-navy-900">Đáp án đúng: ${q.ans}.</span> ${q.exp}
+            </div>` : '';
+
+          return `
+            <article id="q-p1-${q.id}" data-eval="${evalStatus || ''}" class="question-card bg-white rounded-2xl border ${borderClass} shadow-sm p-4 sm:p-5">
+              <div class="flex items-start justify-between gap-3 mb-3">
+                <h3 class="font-bold text-navy-900 text-sm sm:text-base leading-snug">
+                  <span class="text-teal-600 mr-1">Câu ${q.id}.</span> ${q.q}
+                </h3>
+                <button type="button" data-flag="p1-${q.id}" class="flag-btn px-2.5 py-1 rounded-lg text-xs font-semibold shrink-0 border ${flagged ? 'bg-amber-400 text-navy-900 border-amber-500' : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-amber-50'}">
+                  ${flagged ? '⚑ Đã lưu' : '⚐ Xem lại'}
+                </button>
+              </div>
+              ${mediaHtml}
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">${optsHtml}</div>
+              ${expHtml}
+            </article>`;
+        }).join('');
+      }
+
+      function renderPart2() {
+        const container = document.getElementById('part2Container');
+        const ordered = state.orderP2.map(id => PART2_QUESTIONS.find(q => q.id === id)).filter(Boolean);
+
+        container.innerHTML = ordered.map(q => {
+          const u = state.p2Answers[q.id] || {};
+          const flagged = Boolean(state.flags['p2-' + q.id]);
+          const scoreInfo = scorePart2Question(q, u);
+          const evalStatus = state.submitted ? (scoreInfo.correctCount === 4 ? 'correct' : 'wrong') : null;
+
+          let borderClass = 'border-slate-200';
+          if (evalStatus === 'correct') borderClass = 'border-emerald-400 bg-emerald-50/30';
+          if (evalStatus === 'wrong') borderClass = 'border-rose-400 bg-rose-50/30';
+
+          const rowsHtml = ['a', 'b', 'c', 'd'].map(letter => {
+            const item = q.items[letter];
+            const val = u[letter];
+            const isRight = state.submitted && val === item.ans;
+
+            return `
+              <div class="p-3 rounded-xl border ${state.submitted ? (isRight ? 'border-emerald-300 bg-emerald-50/60' : 'border-rose-300 bg-rose-50/60') : 'border-slate-200 bg-slate-50/60'} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <p class="text-sm text-slate-800 leading-relaxed flex-1">
+                  <span class="font-bold text-navy-900 mr-1">${letter})</span> ${item.text}
+                </p>
+                <div class="flex items-center gap-2 shrink-0">
+                  <button type="button" data-p2-q="${q.id}" data-item="${letter}" data-val="true" class="tf-btn px-3 py-1.5 rounded-lg border text-xs font-bold transition ${val === true ? 'selected-true' : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-100'}">
+                    Đúng
+                  </button>
+                  <button type="button" data-p2-q="${q.id}" data-item="${letter}" data-val="false" class="tf-btn px-3 py-1.5 rounded-lg border text-xs font-bold transition ${val === false ? 'selected-false' : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-100'}">
+                    Sai
+                  </button>
+                  ${state.submitted ? `<span class="text-xs font-bold px-2 py-1 rounded ${isRight ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">Đáp án: ${item.ans ? 'Đúng' : 'Sai'}</span>` : ''}
+                </div>
+              </div>`;
+          }).join('');
+
+          return `
+            <article id="q-p2-${q.id}" data-eval="${evalStatus || ''}" class="question-card bg-white rounded-2xl border ${borderClass} shadow-sm p-4 sm:p-5 space-y-3">
+              <div class="flex items-start justify-between gap-3">
+                <h3 class="font-bold text-navy-900 text-sm sm:text-base">
+                  <span class="text-teal-600 mr-1">Câu ${q.id}.</span> Đọc đoạn tư liệu sau và chọn Đúng hoặc Sai cho mỗi ý:
+                </h3>
+                <button type="button" data-flag="p2-${q.id}" class="flag-btn px-2.5 py-1 rounded-lg text-xs font-semibold shrink-0 border ${flagged ? 'bg-amber-400 text-navy-900 border-amber-500' : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-amber-50'}">
+                  ${flagged ? '⚑ Đã lưu' : '⚐ Xem lại'}
+                </button>
+              </div>
+              <blockquote class="p-3.5 rounded-xl bg-teal-50/60 border-l-4 border-teal-500 text-xs sm:text-sm text-slate-700 whitespace-pre-line leading-relaxed">
+                ${q.source}
+                <footer class="mt-2 text-[11px] font-semibold text-teal-800">${q.cite}</footer>
+              </blockquote>
+              <div class="space-y-2">${rowsHtml}</div>
+              ${state.submitted ? `<p class="text-xs font-semibold text-navy-900">Điểm câu này: ${scoreInfo.points.toFixed(2)} / 1.00 (${scoreInfo.correctCount}/4 ý đúng)</p>` : ''}
+            </article>`;
+        }).join('');
+      }
+
+      function renderPalette() {
+        const p1El = document.getElementById('palettePart1');
+        const p2El = document.getElementById('palettePart2');
+
+        p1El.innerHTML = state.orderP1.map(id => {
+          const flagged = Boolean(state.flags['p1-' + id]);
+          const answered = isQuestionAnswered('p1', id);
+          let cls = 'bg-slate-100 text-slate-700 border-slate-300 hover:border-teal-500';
+          if (state.submitted) {
+            cls = getQuestionEval('p1', id) === 'correct'
+              ? 'bg-emerald-500 text-white border-emerald-600'
+              : 'bg-rose-500 text-white border-rose-600';
+          } else if (flagged) {
+            cls = 'bg-amber-400 text-navy-900 border-amber-500 font-bold';
+          } else if (answered) {
+            cls = 'bg-teal-500 text-white border-teal-600 font-semibold';
+          }
+          return `<a href="#q-p1-${id}" class="h-8 rounded-lg border text-xs flex items-center justify-center transition ${cls}">${id}</a>`;
+        }).join('');
+
+        p2El.innerHTML = state.orderP2.map(id => {
+          const flagged = Boolean(state.flags['p2-' + id]);
+          const answered = isQuestionAnswered('p2', id);
+          let cls = 'bg-slate-100 text-slate-700 border-slate-300 hover:border-teal-500';
+          if (state.submitted) {
+            cls = getQuestionEval('p2', id) === 'correct'
+              ? 'bg-emerald-500 text-white border-emerald-600'
+              : 'bg-rose-500 text-white border-rose-600';
+          } else if (flagged) {
+            cls = 'bg-amber-400 text-navy-900 border-amber-500 font-bold';
+          } else if (answered) {
+            cls = 'bg-teal-500 text-white border-teal-600 font-semibold';
+          }
+          return `<a href="#q-p2-${id}" class="h-8 rounded-lg border text-xs flex items-center justify-center transition ${cls}">ĐS${id}</a>`;
+        }).join('');
+      }
+
+      function updateProgress() {
+        let done = 0;
+        PART1_QUESTIONS.forEach(q => { if (isQuestionAnswered('p1', q.id)) done++; });
+        PART2_QUESTIONS.forEach(q => { if (isQuestionAnswered('p2', q.id)) done++; });
+        document.getElementById('progressText').textContent = `${done}/28`;
+      }
+
+      function applyTabVisibility() {
+        const s1 = document.getElementById('sectionPart1');
+        const s2 = document.getElementById('sectionPart2');
+        s1.classList.toggle('hidden', state.activeTab === 'part2');
+        s2.classList.toggle('hidden', state.activeTab === 'part1');
+
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          const active = btn.dataset.tab === state.activeTab;
+          btn.className = active
+            ? 'tab-btn px-3 py-1 rounded-lg text-xs font-semibold bg-teal-500 text-navy-900 transition'
+            : 'tab-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-200 hover:bg-white/10 transition';
+        });
+      }
+
+      function applyResultFilter() {
+        if (!state.submitted) return;
+        document.querySelectorAll('.question-card').forEach(card => {
+          const ev = card.dataset.eval;
+          if (state.resultFilter === 'all') card.classList.remove('hidden');
+          else card.classList.toggle('hidden', ev !== state.resultFilter);
+        });
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+          const active = btn.dataset.filter === state.resultFilter;
+          btn.className = active
+            ? 'filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-navy-900 text-white'
+            : 'filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200';
+        });
+      }
+
+      function submitExam() {
+        state.submitted = true;
+        state.timerRunning = false;
+
+        let p1Correct = 0;
+        PART1_QUESTIONS.forEach(q => {
+          if (state.p1Answers[q.id] === q.ans) p1Correct++;
+        });
+        // Quy đổi thang 10: Phần I (5.0đ ~ 23 câu) + Phần II (5.0đ ~ 5 câu tối đa 5.0đ)
+        const p1Raw = (p1Correct / PART1_QUESTIONS.length) * 5;
+        let p2Points = 0;
+        let p2ItemsCorrect = 0;
+        PART2_QUESTIONS.forEach(q => {
+          const res = scorePart2Question(q, state.p2Answers[q.id]);
+          p2Points += res.points;
+          p2ItemsCorrect += res.correctCount;
+        });
+        const total = Number((p1Raw + p2Points).toFixed(2));
+
+        document.getElementById('resultSummary').classList.remove('hidden');
+        document.getElementById('legendCorrect').classList.remove('hidden');
+        document.getElementById('legendWrong').classList.remove('hidden');
+        document.getElementById('totalScoreText').textContent = total.toFixed(2);
+        document.getElementById('scoreBreakdownText').textContent =
+          `Phần I: ${p1Correct}/23 câu đúng (${p1Raw.toFixed(2)}/5.00đ) • Phần II: ${p2ItemsCorrect}/20 ý đúng (${p2Points.toFixed(2)}/5.00đ)`;
+
+        saveState();
+        renderAll();
+        document.getElementById('resultSummary').scrollIntoView({ behavior: 'smooth' });
+        showToast('Đã nộp bài và chấm điểm xong!');
+      }
+
+      function resetExam() {
+        state.p1Answers = {};
+        state.p2Answers = {};
+        state.flags = {};
+        state.submitted = false;
+        state.resultFilter = 'all';
+        state.remainingSeconds = DEFAULT_SECONDS;
+        state.timerRunning = true;
+        document.getElementById('resultSummary').classList.add('hidden');
+        document.getElementById('legendCorrect').classList.add('hidden');
+        document.getElementById('legendWrong').classList.add('hidden');
+        saveState();
+        renderAll();
+        showToast('Đã làm lại bài kiểm tra.');
+      }
+
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function updateTimerDisplay() {
+        const m = String(Math.floor(state.remainingSeconds / 60)).padStart(2, '0');
+        const s = String(state.remainingSeconds % 60).padStart(2, '0');
+        document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+        document.getElementById('toggleTimerBtn').textContent = state.timerRunning ? 'II' : '▶';
+      }
+
+      // Sự kiện ủy quyền
+      document.addEventListener('click', (e) => {
+        const p1Opt = e.target.closest('.p1-opt');
+        if (p1Opt && !state.submitted) {
+          const qId = Number(p1Opt.dataset.p1Q);
+          const opt = p1Opt.dataset.opt;
+          if (state.p1Answers[qId] === opt) delete state.p1Answers[qId];
+          else state.p1Answers[qId] = opt;
+          saveState();
+          renderAll();
+          return;
+        }
+
+        const tfBtn = e.target.closest('.tf-btn');
+        if (tfBtn && !state.submitted) {
+          const qId = Number(tfBtn.dataset.p2Q);
+          const item = tfBtn.dataset.item;
+          const val = tfBtn.dataset.val === 'true';
+          state.p2Answers[qId] = state.p2Answers[qId] || {};
+          if (state.p2Answers[qId][item] === val) delete state.p2Answers[qId][item];
+          else state.p2Answers[qId][item] = val;
+          saveState();
+          renderAll();
+          return;
+        }
+
+        const flagBtn = e.target.closest('.flag-btn');
+        if (flagBtn) {
+          const key = flagBtn.dataset.flag;
+          if (state.flags[key]) delete state.flags[key];
+          else state.flags[key] = true;
+          saveState();
+          renderAll();
+          return;
+        }
+
+        const zoomBtn = e.target.closest('.zoom-btn');
+        if (zoomBtn) {
+          const key = zoomBtn.dataset.zoom;
+          const q = PART1_QUESTIONS.find(x => x.media && x.media.key === key);
+          if (q) {
+            document.getElementById('lightboxTitle').textContent = q.media.title;
+            document.getElementById('lightboxBody').innerHTML = q.media.svg;
+            document.getElementById('lightboxCaption').textContent = q.media.caption;
+            document.getElementById('lightboxModal').classList.remove('hidden');
+          }
+          return;
+        }
+
+        const tabBtn = e.target.closest('.tab-btn');
+        if (tabBtn) {
+          state.activeTab = tabBtn.dataset.tab;
+          saveState();
+          applyTabVisibility();
+          return;
+        }
+
+        const filterBtn = e.target.closest('.filter-btn');
+        if (filterBtn) {
+          state.resultFilter = filterBtn.dataset.filter;
+          applyResultFilter();
+        }
+      });
+
+      document.getElementById('closeLightboxBtn').addEventListener('click', () => {
+        document.getElementById('lightboxModal').classList.add('hidden');
+      });
+      document.getElementById('lightboxModal').addEventListener('click', (e) => {
+        if (e.target.id === 'lightboxModal') e.currentTarget.classList.add('hidden');
+      });
+
+      document.getElementById('submitTopBtn').addEventListener('click', submitExam);
+      document.getElementById('submitBottomBtn').addEventListener('click', submitExam);
+      document.getElementById('resetExamBtn').addEventListener('click', resetExam);
+      document.getElementById('resetBottomBtn').addEventListener('click', resetExam);
+
+      document.getElementById('shuffleBtn').addEventListener('click', () => {
+        if (state.submitted) {
+          showToast('Hãy bấm "Làm lại" trước khi xáo trộn.');
+          return;
+        }
+        state.orderP1 = shuffleArray(state.orderP1);
+        state.orderP2 = shuffleArray(state.orderP2);
+        saveState();
+        renderAll();
+        showToast('Đã xáo trộn thứ tự câu hỏi.');
+      });
+
+      document.getElementById('toggleTimerBtn').addEventListener('click', () => {
+        state.timerRunning = !state.timerRunning;
+        saveState();
+        updateTimerDisplay();
+      });
+
+      document.getElementById('resetTimerBtn').addEventListener('click', () => {
+        state.remainingSeconds = DEFAULT_SECONDS;
+        state.timerRunning = true;
+        saveState();
+        updateTimerDisplay();
+        showToast('Đã đặt lại đồng hồ 35:00.');
+      });
+
+      setInterval(() => {
+        if (!state.timerRunning || state.submitted) return;
+        if (state.remainingSeconds > 0) {
+          state.remainingSeconds--;
+          updateTimerDisplay();
+          if (state.remainingSeconds % 10 === 0) saveState();
+        } else {
+          submitExam();
+        }
+      }, 1000);
+
+      // Khởi tạo
+      loadState();
+      if (state.submitted) {
+        document.getElementById('resultSummary').classList.remove('hidden');
+        document.getElementById('legendCorrect').classList.remove('hidden');
+        document.getElementById('legendWrong').classList.remove('hidden');
+      }
+      renderAll();
+      if (state.submitted) submitExam();
+    })();
+  </script>
+</body>
+</html>
